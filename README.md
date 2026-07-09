@@ -1,98 +1,114 @@
-# Monitoreo ESP32
+# Monitoreo ESP32 - Sistema de Monitoreo de Sensores en Tiempo Real
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+![Swing](https://img.shields.io/badge/Java_Swing-437291?style=for-the-badge&logo=java&logoColor=white)
+![JFreeChart](https://img.shields.io/badge/JFreeChart-2E8B57?style=for-the-badge)
 
-Aplicación de escritorio (Java Swing) para visualizar en tiempo real las
-lecturas de temperatura, humedad de aire y humedad de suelo enviadas por
-dispositivos ESP32 a **Firebase Realtime Database**.
+Es una aplicación de escritorio desarrollada en Java orientada al **monitoreo remoto de sensores IoT**. El software se conecta en tiempo real a **Firebase Realtime Database** para visualizar las lecturas de temperatura, humedad de aire y humedad de suelo enviadas por dispositivos **ESP32**, combinando tarjetas de métricas, gráficas temporales interactivas (**JFreeChart**) y una tabla de histórico con búsqueda, paginación y exportación a CSV.
 
-## Características
+---
 
-- Listado lateral de dispositivos ESP32 registrados, con indicador online/offline.
-- Tarjetas de métricas (temperatura, humedad de aire, humedad de suelo) del dispositivo seleccionado.
-- Gráfica temporal (JFreeChart) con filtro por rango (última hora, 6h, 24h, 7 días, 30 días) y selección de métricas visibles.
-- Tabla de histórico con búsqueda, paginación y exportación a CSV.
-- Actualización automática cada 10 segundos del dispositivo seleccionado.
+## 🚀 Características Principales
 
-## Tecnologías
+- **📡 Monitoreo en Tiempo Real:** Actualización automática cada 10 segundos del dispositivo seleccionado, con indicador visual online/offline.
+- **📊 Gráficas Temporales Interactivas:** Visualización de temperatura y humedad a lo largo del tiempo, con filtro por rango (última hora, 6h, 24h, 7 días, 30 días) y selección de métricas visibles (`ChartManager.java`).
+- **🗂️ Tabla de Histórico:** Búsqueda en tiempo real, paginación configurable y exportación de lecturas a **CSV**.
+- **🔌 Múltiples Dispositivos:** Panel lateral con la lista de todos los ESP32 registrados en Firebase, cada uno con su propio historial de lecturas (`ESP32Device.java`).
+- **🔒 Configuración Segura:** La URL de la base de datos se carga desde variables de entorno o un archivo de configuración externo, nunca hardcodeada en el código fuente.
 
-- Java + Swing (NetBeans GUI Builder / Matisse)
-- [JFreeChart](https://www.jfree.org/jfreechart/) para las gráficas
-- [Gson](https://github.com/google/gson) para parseo de JSON
-- [FlatLaf](https://www.formdev.com/flatlaf/) como Look and Feel
-- Firebase Realtime Database (REST API, vía `HttpURLConnection`)
-- Maven
+---
 
-Consulta `pom.xml` para las versiones exactas de cada dependencia.
+## 🛠️ Requisitos del Sistema
 
-## Requisitos
+- **Java JDK 11** o superior.
+- **Gestor de dependencias:** Apache Maven.
+- Un proyecto de **Firebase** con Realtime Database habilitado.
+- Dispositivo(s) **ESP32** enviando lecturas al esquema esperado (ver sección de configuración).
 
-- JDK 11 o superior
-- Maven 3.6+
-- Un proyecto de Firebase con Realtime Database habilitado
+---
 
-## Configuración
+## 🔧 Instalación y Ejecución
 
-La URL de tu base de datos de Firebase **no** debe quedar escrita en el código
-fuente. La aplicación la busca, en este orden:
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/X4VIER19/MonitoreoESP32.git
+   cd MonitoreoESP32
+   ```
 
-1. Variable de entorno `FIREBASE_DB_URL`
-2. Propiedad de sistema `-Dfirebase.db.url=...`
-3. Archivo `src/main/resources/config.properties` (no versionado en git)
+2. **Configurar la conexión a Firebase** (elige una opción):
 
-Para la opción 3:
+   **Opción A — archivo de configuración:**
+   ```bash
+   cp src/main/resources/config.properties.example src/main/resources/config.properties
+   ```
+   Edita `config.properties` con tu URL real:
+   ```properties
+   firebase.db.url=https://tu-proyecto-default-rtdb.firebaseio.com/
+   ```
 
-```bash
-cp src/main/resources/config.properties.example src/main/resources/config.properties
+   **Opción B — variable de entorno:**
+   ```bash
+   export FIREBASE_DB_URL=https://tu-proyecto-default-rtdb.firebaseio.com/
+   ```
+
+   > ⚠️ Verifica que las **reglas de seguridad** de tu Realtime Database no permitan lectura/escritura pública antes de desplegar en producción.
+
+3. **Compilar y ejecutar:**
+   ```bash
+   mvn clean package
+   java -jar target/MonitoreoESP32-<version>.jar
+   ```
+
+   O ábrelo directamente en NetBeans como proyecto Maven.
+
+---
+
+## 🌐 Estructura Esperada en Firebase
+
+```json
+{
+  "sensores": {
+    "<MAC_ADDRESS>": {
+      "<id_lectura>": {
+        "temperatura": 24.5,
+        "humedad_aire": 60,
+        "humedad_suelo": 45,
+        "timestamp": 1710000000
+      }
+    }
+  }
+}
 ```
 
-y edita el archivo con la URL real de tu base de datos:
+---
 
-```properties
-firebase.db.url=https://tu-proyecto-default-rtdb.firebaseio.com/
+## 📁 Estructura del Proyecto
+
+```text
+MonitoreoESP32/
+│
+├── src/main/java/com/monitoreo/monitoreoesp32/  # Código fuente principal
+│   ├── MonitoreoESP32.java      # Punto de entrada (Main)
+│   ├── MainFrame.java / .form   # Ventana principal (UI Swing)
+│   ├── ChartManager.java        # Lógica de la gráfica temporal (JFreeChart)
+│   ├── ESP32Device.java         # Modelo de dispositivo ESP32
+│   ├── SensorData.java          # Modelo de lectura de sensores
+│   └── FirebaseService.java     # Cliente HTTP para Firebase Realtime Database
+│
+├── src/main/resources/
+│
+├── .gitignore                   # Excluye target/, config.properties, etc.
+├── .gitattributes               # Normaliza finales de línea entre SO
+├── pom.xml                      # Configuración y dependencias de Maven
+└── LICENSE                      # Licencia MIT
 ```
 
-> ⚠️ Asegúrate de que las **reglas de seguridad** de tu Realtime Database no
-> permitan lectura/escritura pública si vas a publicar este repositorio.
+---
 
-### Estructura esperada en Firebase
+## 🧭 Pendientes Conocidos
 
-```
-/sensores
-  /<MAC_ADDRESS>
-    /<id_lectura>
-      temperatura: 24.5
-      humedad_aire: 60
-      humedad_suelo: 45
-      timestamp: 1710000000
-```
+- El botón **"Agregar Nodo"** aún no está implementado: el registro de nuevos dispositivos se hace desde el firmware del ESP32, no desde esta app.
+- No hay tests automatizados todavía.
 
-## Instalación y ejecución
-
-```bash
-mvn clean package
-java -jar target/MonitoreoESP32-<version>.jar
-```
-
-O directamente desde NetBeans, abriendo el proyecto como proyecto Maven.
-
-## Estructura del proyecto
-
-```
-src/main/java/com/monitoreo/monitoreoesp32/
-├── MonitoreoESP32.java   # Punto de entrada
-├── MainFrame.java/.form  # Ventana principal (UI)
-├── ChartManager.java     # Lógica de la gráfica temporal
-├── ESP32Device.java      # Modelo de dispositivo
-├── SensorData.java       # Modelo de lectura de sensores
-└── FirebaseService.java  # Cliente HTTP para Firebase Realtime Database
-```
-
-## Pendientes conocidos
-
-- El botón "Agregar Nodo" está deshabilitado funcionalmente: el registro de
-  nuevos dispositivos se hace actualmente desde el firmware del ESP32, no
-  desde esta app.
-- No hay tests automatizados.
-
-## Licencia
-
-Distribuido bajo licencia MIT. Ver [LICENSE](LICENSE).
+---
