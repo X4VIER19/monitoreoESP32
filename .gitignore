@@ -1,0 +1,28 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# NetBeans
+nbactions.xml
+nb-configuration.xml
+nbproject/private/
+
+# Configuración sensible (credenciales / URL de Firebase)
+src/main/resources/config.properties
+
+# Compilados
+*.class
+*.jar
+!target-do-not-ignore/*.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
